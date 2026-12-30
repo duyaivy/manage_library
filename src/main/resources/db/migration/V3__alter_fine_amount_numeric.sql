@@ -1,0 +1,2 @@
+ALTER TABLE loans
+    ALTER COLUMN fine_amount TYPE NUMERIC(19, 2);

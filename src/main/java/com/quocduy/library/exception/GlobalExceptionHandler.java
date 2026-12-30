@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -32,7 +33,7 @@ public class GlobalExceptionHandler {
                 .body(new ApiResponse<>(400, "Dữ liệu không hợp lệ", errors));
     }
     // 404
-    @ExceptionHandler({BookNotFoundException.class, MemberNotFoundException.class})
+    @ExceptionHandler({BookNotFoundException.class, MemberNotFoundException.class, LoanNotFoundException.class})
     public ResponseEntity<ApiResponse<Void>> handleNotFound(RuntimeException ex) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
@@ -42,6 +43,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             HttpMessageNotReadableException.class,
             MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class,
             IllegalArgumentException.class
     })
     public ResponseEntity<ApiResponse<Void>> handleBadRequest(Exception ex) {
@@ -50,8 +52,12 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(400, "Yêu cầu không hợp lệ: " + ex.getMessage()));
     }
 
-    @ExceptionHandler(BookUnavailableException.class)
-    public ResponseEntity<ApiResponse<Void>> handleBookUnavailable(BookUnavailableException ex) {
+    @ExceptionHandler({
+            BookUnavailableException.class,
+            LoanAlreadyReturnedException.class,
+            LoanLimitExceededException.class
+    })
+    public ResponseEntity<ApiResponse<Void>> handleBookUnavailable(RuntimeException ex) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(ApiResponse.error(409, ex.getMessage()));

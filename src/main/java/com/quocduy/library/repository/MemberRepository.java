@@ -31,6 +31,10 @@ public class MemberRepository implements com.quocduy.library.repository.Reposito
         return jpaRepository.findById(id).map(MemberEntity::toRecord);
     }
 
+    public Optional<Member> findByIdForUpdate(int id) {
+        return jpaRepository.findByIdForUpdate(id).map(MemberEntity::toRecord);
+    }
+
     @Override
     public List<Member> getAll() {
         return jpaRepository.findAllByOrderByMemberIdAsc().stream()
